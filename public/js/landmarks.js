@@ -5,7 +5,7 @@ export function landmarks(scene,map,nav,{white,tile,iron,lam}){
   const dark=lam({color:'#2b3438'}),lead=lam({color:'#7d8790'}),sand=lam({color:'#c8ad84'});
   const add=(g,m,x,y,z,ry=0)=>{const o=new THREE.Mesh(g,m);o.position.set(x,y,z);o.rotation.y=ry;o.castShadow=true;scene.add(o);return o;};
   const cyl=(t,b,h,n=8)=>new THREE.CylinderGeometry(t,b,h,n,1,false,Math.PI/8),dome=r=>new THREE.SphereGeometry(r,14,7,0,Math.PI*2,0,Math.PI/2);
-  const [cx,cz]=map.marks.find(m=>m.k==='clock')?.p||[0,0];
+  const [cx,cz]=map.marks.find(m=>m.k==='clock').p;
   const gold=lam({color:'#b59a55'}),V=(x,y)=>new THREE.Vector2(x,y);
   const prism=(h,c,d)=>{const s=new THREE.Shape(),k=h-c;[[k,h],[-k,h],[-h,k],[-h,-k],[-k,-h],[k,-h],[h,-k],[h,k]].forEach(([x,y],i)=>i?s.lineTo(x,y):s.moveTo(x,y));
     const g=new THREE.ExtrudeGeometry(s,{depth:d,bevelEnabled:false});g.rotateX(-Math.PI/2);return g;};

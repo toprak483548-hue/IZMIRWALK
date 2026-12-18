@@ -27,8 +27,10 @@ export function createNav(map){
       if(from<1)wall(at(from),c,0);
     }});
   }
+  const sea=new Map();for(const [j,a,b] of map.sea?.runs||[]){if(!sea.has(j))sea.set(j,[]);sea.get(j).push([a,b]);}
+  const wet=(x,z)=>sea.get(Math.floor((z-map.sea?.z0)/6))?.some(([a,b])=>x>=a&&x<b),piers=map.areas.filter(a=>a.pier);
   const indoors=(x,z)=>blocks.at(x,z).some(r=>inside(x,z,r));
-  const free=(x,z)=>x>=lo[0]&&x<=hi[0]&&z>=lo[1]&&z<=hi[1]&&(!indoors(x,z)||paths.at(x,z).some(s=>near(x,z,s)[0]<1.6));
+  const free=(x,z)=>x>=lo[0]&&x<=hi[0]&&z>=lo[1]&&z<=hi[1]&&(!map.area||inside(x,z,[map.area]))&&(!wet(x,z)||paths.at(x,z).some(s=>near(x,z,s)[0]<3)||piers.some(a=>inside(x,z,[a.p])))&&(!indoors(x,z)||paths.at(x,z).some(s=>near(x,z,s)[0]<1.6));
   function push(p){for(let n=0;n<2;n++)for(const s of walls.at(p.x,p.y)){const [d,ox,oz]=near(p.x,p.y,s);if(d<.35&&d>1e-4){p.x+=ox/d*(.35-d);p.y+=oz/d*(.35-d);}}}
   // Başlangıçtan 1 m'lik ızgarada erişilebilen yerler (yaklaşık kontrol)
   function reach(start){const W=Math.floor(hi[0]-lo[0])+1,H=Math.floor(hi[1]-lo[1])+1,seen=new Uint8Array(W*H),q=[Math.round(start[1]-lo[1])*W+Math.round(start[0]-lo[0])];seen[q[0]]=1;
@@ -36,7 +38,7 @@ export function createNav(map){
       for(const [u,v] of [[1,0],[-1,0],[0,1],[0,-1]]){const I=i+u,J=j+v,k=J*W+I;if(I<0||J<0||I>=W||J>=H||seen[k])continue;
         const b=[lo[0]+I,lo[1]+J];if(free(...b)&&!walls.at(...a).some(s=>cross(a,b,...s)!==null)){seen[k]=1;q.push(k);}}}
     return (x,z,r)=>{const i=Math.round(x-lo[0]),j=Math.round(z-lo[1]);for(let v=-r;v<=r;v++)for(let u=-r;u<=r;u++)if(i+u>=0&&i+u<W&&seen[(j+v)*W+i+u])return true;return false;};}
-  return {reach,solid,free,indoors,
+  return {onPath:(x,z)=>paths.at(x,z).some(s=>near(x,z,s)[0]<2),reach,solid,free,indoors,
     ring(x,z,r){const q=i=>[x+Math.sin(i*Math.PI/4)*r,z+Math.cos(i*Math.PI/4)*r];for(let i=0;i<8;i++)solid(q(i),q(i+1));},
     step(p,dx,dz){const n=Math.ceil(Math.hypot(dx,dz)/.15);
       for(let i=0;i<n;i++){const x=p.x,z=p.y;
